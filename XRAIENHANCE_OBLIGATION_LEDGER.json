@@ -1,0 +1,748 @@
+{
+  "evidence_id": "ev_9cc35535f1070b0bdbfab1b79b68b1181bee5768197a3d451a19cb4967ede64f",
+  "subject": null,
+  "provider": {
+    "id": "rea-javascript-application-workflows",
+    "name": "REA JavaScript application workflows",
+    "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.reconstruction-obligation-ledger",
+  "operation": "build_reconstruction_obligation_ledger",
+  "parameters": {
+    "ledger_id": "rol_ee5f9da02f442dd9e79a54f1958150ab9121b56f50e56415cea01e17a21b575e",
+    "closure_digest": "45df76d45d230861b2d9f9b77bc9f6fd5a5e449b8e057c0a7a4d767358a1c940"
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "schema": "ReconstructionObligationLedger",
+    "ledger_id": "rol_ee5f9da02f442dd9e79a54f1958150ab9121b56f50e56415cea01e17a21b575e",
+    "closure_digest": "45df76d45d230861b2d9f9b77bc9f6fd5a5e449b8e057c0a7a4d767358a1c940",
+    "status": "open",
+    "coverage": {
+      "status": "complete"
+    },
+    "summary": {
+      "total": 6,
+      "required": 5,
+      "verified": 0,
+      "required_open": 5,
+      "by_status": [
+        {
+          "key": "unowned",
+          "count": 0
+        },
+        {
+          "key": "characterized",
+          "count": 0
+        },
+        {
+          "key": "implemented",
+          "count": 1
+        },
+        {
+          "key": "verified",
+          "count": 0
+        },
+        {
+          "key": "contradicted",
+          "count": 0
+        },
+        {
+          "key": "blocked",
+          "count": 4
+        },
+        {
+          "key": "out-of-scope",
+          "count": 1
+        },
+        {
+          "key": "unknown",
+          "count": 0
+        }
+      ],
+      "by_application_layer": [
+        {
+          "key": "cli",
+          "count": 0
+        },
+        {
+          "key": "protocol",
+          "count": 0
+        },
+        {
+          "key": "electron",
+          "count": 0
+        },
+        {
+          "key": "persistence",
+          "count": 0
+        },
+        {
+          "key": "process",
+          "count": 1
+        },
+        {
+          "key": "runtime",
+          "count": 1
+        },
+        {
+          "key": "packaging",
+          "count": 1
+        },
+        {
+          "key": "native-abi",
+          "count": 1
+        },
+        {
+          "key": "application",
+          "count": 1
+        },
+        {
+          "key": "other",
+          "count": 1
+        }
+      ],
+      "by_evidence_authority": [
+        {
+          "key": "shipped-artifact",
+          "count": 6
+        },
+        {
+          "key": "controlled-replay",
+          "count": 0
+        },
+        {
+          "key": "historical-reference",
+          "count": 0
+        },
+        {
+          "key": "external-service",
+          "count": 0
+        },
+        {
+          "key": "analyst-inference",
+          "count": 0
+        }
+      ],
+      "by_source_state": [
+        {
+          "key": "candidate",
+          "count": 0
+        },
+        {
+          "key": "observed",
+          "count": 0
+        },
+        {
+          "key": "reviewed",
+          "count": 6
+        },
+        {
+          "key": "unknown",
+          "count": 0
+        }
+      ]
+    },
+    "reports": {
+      "missing_owner_obligation_ids": [],
+      "missing_verifier_obligation_ids": [
+        "xraienhance.application.decode-infer-encode",
+        "xraienhance.native-abi.ai-products",
+        "xraienhance.other.licensing-drm",
+        "xraienhance.packaging.install-inventory",
+        "xraienhance.process.feature-call-trace",
+        "xraienhance.runtime.inference-backends"
+      ],
+      "contradicted_obligation_ids": [],
+      "residual_unknown_ids": []
+    },
+    "ownership_graph": [
+      {
+        "obligation_id": "xraienhance.packaging.install-inventory",
+        "module_path": "C:/Program Files (x86)/Digiarty/Winxvideo AI",
+        "symbol": "directory-inventory"
+      },
+      {
+        "obligation_id": "xraienhance.native-abi.ai-products",
+        "module_path": "C:/Program Files (x86)/Digiarty/Winxvideo AI/DgAIModules.dll",
+        "symbol": "DgAIProcessing"
+      },
+      {
+        "obligation_id": "xraienhance.runtime.inference-backends",
+        "module_path": "C:/Program Files (x86)/Digiarty/Winxvideo AI/InferenceOnnx.dll",
+        "symbol": "InitModule"
+      },
+      {
+        "obligation_id": "xraienhance.other.licensing-drm",
+        "module_path": "C:/Program Files (x86)/Digiarty/Winxvideo AI/Winxvideo AI.exe",
+        "symbol": "excluded"
+      },
+      {
+        "obligation_id": "xraienhance.process.feature-call-trace",
+        "module_path": "C:/Program Files (x86)/Digiarty/Winxvideo AI/Winxvideo AI.exe",
+        "symbol": "enhancement-job"
+      },
+      {
+        "obligation_id": "xraienhance.application.decode-infer-encode",
+        "module_path": "C:/Program Files (x86)/Digiarty/Winxvideo AI/aiproc.exe",
+        "symbol": "avcodec_send_frame"
+      }
+    ],
+    "dependency_graph": [
+      {
+        "obligation_id": "xraienhance.process.feature-call-trace",
+        "depends_on_obligation_id": "xraienhance.application.decode-infer-encode"
+      },
+      {
+        "obligation_id": "xraienhance.runtime.inference-backends",
+        "depends_on_obligation_id": "xraienhance.native-abi.ai-products"
+      },
+      {
+        "obligation_id": "xraienhance.native-abi.ai-products",
+        "depends_on_obligation_id": "xraienhance.packaging.install-inventory"
+      },
+      {
+        "obligation_id": "xraienhance.application.decode-infer-encode",
+        "depends_on_obligation_id": "xraienhance.runtime.inference-backends"
+      }
+    ],
+    "obligations": [
+      {
+        "obligation_id": "xraienhance.application.decode-infer-encode",
+        "obligation_version": 1,
+        "title": "Separate demux, decode, tiled inference, and named-encoder mux",
+        "origin": "reviewed",
+        "application_layer": "application",
+        "family": "media-pipeline",
+        "target": {
+          "artifact_sha256": "fc89c524eebc62488c2702c6fa38157a96fd70e58284249e7257ff808a110d0d",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "aiproc.exe FFmpeg import set plus DgAIProcessing frame methods"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_6cd07b59d00f14ce34fad28913ec1962e64185bb6a7ae214a45a4610f0ca3294",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_6cd07b59d00f14ce34fad28913ec1962e64185bb6a7ae214a45a4610f0ca3294"
+          },
+          {
+            "evidence_id": "ev_04a804f3077431da60d818c7959229034fe61b49b605e47a9f5151ef997f814f",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_04a804f3077431da60d818c7959229034fe61b49b605e47a9f5151ef997f814f"
+          },
+          {
+            "evidence_id": "ev_793a44e85850b9e43b279e0c72c9d04e8c98a6518efc4c82018d14eb4c49b191",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_793a44e85850b9e43b279e0c72c9d04e8c98a6518efc4c82018d14eb4c49b191"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [
+          {
+            "kind": "positive",
+            "evidence_id": "ev_6cd07b59d00f14ce34fad28913ec1962e64185bb6a7ae214a45a4610f0ca3294",
+            "location": "PE import table"
+          }
+        ],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "native-abi",
+        "required_verifier_authority": "native-abi",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [
+          "xraienhance.runtime.inference-backends"
+        ],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [
+          "Runtime observation of one enhancement job from av_read_frame through av_interleaved_write_frame"
+        ],
+        "binding": {
+          "obligation_id": "xraienhance.application.decode-infer-encode",
+          "owner": {
+            "module_path": "C:/Program Files (x86)/Digiarty/Winxvideo AI/aiproc.exe",
+            "symbol": "avcodec_send_frame",
+            "owner_sha256": "fc89c524eebc62488c2702c6fa38157a96fd70e58284249e7257ff808a110d0d"
+          },
+          "parser_type": null,
+          "original_cases": [
+            {
+              "kind": "positive",
+              "evidence_id": "ev_6cd07b59d00f14ce34fad28913ec1962e64185bb6a7ae214a45a4610f0ca3294",
+              "location": "PE import table"
+            }
+          ],
+          "fixtures": [],
+          "verifier": null
+        },
+        "status": "blocked",
+        "diagnostics": [
+          {
+            "code": "dependency-open",
+            "detail": "Dependency obligation is not verified: xraienhance.runtime.inference-backends."
+          },
+          {
+            "code": "missing-case",
+            "detail": "Required positive fixture is missing."
+          },
+          {
+            "code": "missing-verifier",
+            "detail": "No verifier claim is bound to this obligation."
+          }
+        ]
+      },
+      {
+        "obligation_id": "xraienhance.native-abi.ai-products",
+        "obligation_version": 1,
+        "title": "Preserve the DgAIModules product, parameter, and frame-processing ABI",
+        "origin": "reviewed",
+        "application_layer": "native-abi",
+        "family": "ai-module",
+        "target": {
+          "artifact_sha256": "ae809f87b1848cd27fe7186b110e342f524bb53b69ef71061c40ed3d7326b467",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "DgAIModules.dll!DgAIProcessing"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_c3ea5a3efdb4bc497bce6dbfa2e5ffbf8552d11eebcfbca863a38d51d2705774",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_c3ea5a3efdb4bc497bce6dbfa2e5ffbf8552d11eebcfbca863a38d51d2705774"
+          },
+          {
+            "evidence_id": "ev_793a44e85850b9e43b279e0c72c9d04e8c98a6518efc4c82018d14eb4c49b191",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_793a44e85850b9e43b279e0c72c9d04e8c98a6518efc4c82018d14eb4c49b191"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [
+          {
+            "kind": "positive",
+            "evidence_id": "ev_c3ea5a3efdb4bc497bce6dbfa2e5ffbf8552d11eebcfbca863a38d51d2705774",
+            "location": "PE export directory"
+          }
+        ],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "native-abi",
+        "required_verifier_authority": "native-abi",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [
+          "xraienhance.packaging.install-inventory"
+        ],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [
+          "Ghidra or another PE-capable provider so trace_call_path can relate processing to DoInference"
+        ],
+        "binding": {
+          "obligation_id": "xraienhance.native-abi.ai-products",
+          "owner": {
+            "module_path": "C:/Program Files (x86)/Digiarty/Winxvideo AI/DgAIModules.dll",
+            "symbol": "DgAIProcessing",
+            "owner_sha256": "ae809f87b1848cd27fe7186b110e342f524bb53b69ef71061c40ed3d7326b467"
+          },
+          "parser_type": null,
+          "original_cases": [
+            {
+              "kind": "positive",
+              "evidence_id": "ev_c3ea5a3efdb4bc497bce6dbfa2e5ffbf8552d11eebcfbca863a38d51d2705774",
+              "location": "PE export directory"
+            }
+          ],
+          "fixtures": [],
+          "verifier": null
+        },
+        "status": "blocked",
+        "diagnostics": [
+          {
+            "code": "dependency-open",
+            "detail": "Dependency obligation is not verified: xraienhance.packaging.install-inventory."
+          },
+          {
+            "code": "missing-case",
+            "detail": "Required positive fixture is missing."
+          },
+          {
+            "code": "missing-verifier",
+            "detail": "No verifier claim is bound to this obligation."
+          }
+        ]
+      },
+      {
+        "obligation_id": "xraienhance.other.licensing-drm",
+        "obligation_version": 1,
+        "title": "Leave licensing and DRM mechanisms out of the clean-room media pipeline",
+        "origin": "reviewed",
+        "application_layer": "other",
+        "family": "excluded-boundary",
+        "target": {
+          "artifact_sha256": "49e81f2bc3c7e229a4b47bc787bf36a55907da23428f175fe432a9afb59ced54",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "licensing and DRM"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_04a804f3077431da60d818c7959229034fe61b49b605e47a9f5151ef997f814f",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_04a804f3077431da60d818c7959229034fe61b49b605e47a9f5151ef997f814f"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [
+          {
+            "kind": "positive",
+            "evidence_id": "ev_04a804f3077431da60d818c7959229034fe61b49b605e47a9f5151ef997f814f",
+            "location": "explicitly excluded boundary"
+          }
+        ],
+        "required": false,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "native-abi",
+        "required_verifier_authority": "native-abi",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [],
+        "binding": {
+          "obligation_id": "xraienhance.other.licensing-drm",
+          "owner": {
+            "module_path": "C:/Program Files (x86)/Digiarty/Winxvideo AI/Winxvideo AI.exe",
+            "symbol": "excluded",
+            "owner_sha256": "49e81f2bc3c7e229a4b47bc787bf36a55907da23428f175fe432a9afb59ced54"
+          },
+          "parser_type": null,
+          "original_cases": [
+            {
+              "kind": "positive",
+              "evidence_id": "ev_04a804f3077431da60d818c7959229034fe61b49b605e47a9f5151ef997f814f",
+              "location": "explicitly excluded boundary"
+            }
+          ],
+          "fixtures": [],
+          "verifier": null
+        },
+        "status": "out-of-scope",
+        "diagnostics": [
+          {
+            "code": "missing-case",
+            "detail": "Required positive fixture is missing."
+          },
+          {
+            "code": "missing-verifier",
+            "detail": "No verifier claim is bound to this obligation."
+          },
+          {
+            "code": "out-of-scope",
+            "detail": "Reviewed disposition marks this obligation out of scope; it remains visible."
+          }
+        ]
+      },
+      {
+        "obligation_id": "xraienhance.packaging.install-inventory",
+        "obligation_version": 1,
+        "title": "Inventory the shipped Winxvideo AI directory before assigning module owners",
+        "origin": "reviewed",
+        "application_layer": "packaging",
+        "family": "install-inventory",
+        "target": {
+          "artifact_sha256": "39100461b307027b14196321f9a1e4fb47d8d56b9cdb1e3a4cf0e30af6a849b6",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "C:/Program Files (x86)/Digiarty/Winxvideo AI"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_36f477308c308cf7356f8239391288f2ef2a06c30426a19fae859b709b03fc9c",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_36f477308c308cf7356f8239391288f2ef2a06c30426a19fae859b709b03fc9c"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [
+          {
+            "kind": "positive",
+            "evidence_id": "ev_36f477308c308cf7356f8239391288f2ef2a06c30426a19fae859b709b03fc9c",
+            "location": "inspect_desktop_application root"
+          }
+        ],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "native-abi",
+        "required_verifier_authority": "native-abi",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [
+          "Format-aware parse of models/ontr config.json catalogs and NCNN .p/.m pairs"
+        ],
+        "binding": {
+          "obligation_id": "xraienhance.packaging.install-inventory",
+          "owner": {
+            "module_path": "C:/Program Files (x86)/Digiarty/Winxvideo AI",
+            "symbol": "directory-inventory",
+            "owner_sha256": "39100461b307027b14196321f9a1e4fb47d8d56b9cdb1e3a4cf0e30af6a849b6"
+          },
+          "parser_type": null,
+          "original_cases": [
+            {
+              "kind": "positive",
+              "evidence_id": "ev_36f477308c308cf7356f8239391288f2ef2a06c30426a19fae859b709b03fc9c",
+              "location": "inspect_desktop_application root"
+            }
+          ],
+          "fixtures": [],
+          "verifier": null
+        },
+        "status": "implemented",
+        "diagnostics": [
+          {
+            "code": "missing-case",
+            "detail": "Required positive fixture is missing."
+          },
+          {
+            "code": "missing-verifier",
+            "detail": "No verifier claim is bound to this obligation."
+          }
+        ]
+      },
+      {
+        "obligation_id": "xraienhance.process.feature-call-trace",
+        "obligation_version": 1,
+        "title": "Trace one enhancement job through decode, tiling, inference, and encode",
+        "origin": "reviewed",
+        "application_layer": "process",
+        "family": "feature-trace",
+        "target": {
+          "artifact_sha256": "49e81f2bc3c7e229a4b47bc787bf36a55907da23428f175fe432a9afb59ced54",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "Winxvideo AI.exe enhancement job"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_04a804f3077431da60d818c7959229034fe61b49b605e47a9f5151ef997f814f",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_04a804f3077431da60d818c7959229034fe61b49b605e47a9f5151ef997f814f"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [
+          {
+            "kind": "positive",
+            "evidence_id": "ev_04a804f3077431da60d818c7959229034fe61b49b605e47a9f5151ef997f814f",
+            "location": "PE import table; call graph not traced"
+          }
+        ],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "native-abi",
+        "required_verifier_authority": "native-abi",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [
+          "xraienhance.application.decode-infer-encode"
+        ],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [
+          "Configure GHIDRA_INSTALL_DIR for Ghidra 12.1.x, reopen the PE, then run trace_feature and trace_call_path"
+        ],
+        "binding": {
+          "obligation_id": "xraienhance.process.feature-call-trace",
+          "owner": {
+            "module_path": "C:/Program Files (x86)/Digiarty/Winxvideo AI/Winxvideo AI.exe",
+            "symbol": "enhancement-job",
+            "owner_sha256": "49e81f2bc3c7e229a4b47bc787bf36a55907da23428f175fe432a9afb59ced54"
+          },
+          "parser_type": null,
+          "original_cases": [
+            {
+              "kind": "positive",
+              "evidence_id": "ev_04a804f3077431da60d818c7959229034fe61b49b605e47a9f5151ef997f814f",
+              "location": "PE import table; call graph not traced"
+            }
+          ],
+          "fixtures": [],
+          "verifier": null
+        },
+        "status": "blocked",
+        "diagnostics": [
+          {
+            "code": "blocked",
+            "detail": "Reviewed disposition marks this obligation blocked."
+          },
+          {
+            "code": "dependency-open",
+            "detail": "Dependency obligation is not verified: xraienhance.application.decode-infer-encode."
+          },
+          {
+            "code": "missing-case",
+            "detail": "Required positive fixture is missing."
+          },
+          {
+            "code": "missing-verifier",
+            "detail": "No verifier claim is bound to this obligation."
+          }
+        ]
+      },
+      {
+        "obligation_id": "xraienhance.runtime.inference-backends",
+        "obligation_version": 1,
+        "title": "Keep ONNX Runtime, TensorRT, OpenVINO, and DirectML as separate backend modules",
+        "origin": "reviewed",
+        "application_layer": "runtime",
+        "family": "inference-backend",
+        "target": {
+          "artifact_sha256": "75c2aa1508fe807aa79e19750ab711487ffd8ae9754530608e0c29a1256622f9",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "InferenceOnnx.dll!InitModule"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_7dcdf57fe0d9021dd5c37a4aac479d5d3f171a86b7ec8aba5616bf68e4301b08",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_7dcdf57fe0d9021dd5c37a4aac479d5d3f171a86b7ec8aba5616bf68e4301b08"
+          },
+          {
+            "evidence_id": "ev_a6031b64e0bcb1df0da07e125bbcac4c491b63263f8773e599ba6e00a876f669",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_a6031b64e0bcb1df0da07e125bbcac4c491b63263f8773e599ba6e00a876f669"
+          },
+          {
+            "evidence_id": "ev_a4fdc258dcfd9e643f7a0d5a3709cccb5cde4a327e6e3b19144120e9b64d46a3",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_a4fdc258dcfd9e643f7a0d5a3709cccb5cde4a327e6e3b19144120e9b64d46a3"
+          },
+          {
+            "evidence_id": "ev_f67f6d408bb5675fff8441c74a9a10cb60803979c88baff0ff2cc479c92705f7",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_f67f6d408bb5675fff8441c74a9a10cb60803979c88baff0ff2cc479c92705f7"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [
+          {
+            "kind": "positive",
+            "evidence_id": "ev_7dcdf57fe0d9021dd5c37a4aac479d5d3f171a86b7ec8aba5616bf68e4301b08",
+            "location": "PE import of onnxruntime.dll"
+          }
+        ],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "native-abi",
+        "required_verifier_authority": "native-abi",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [
+          "xraienhance.native-abi.ai-products"
+        ],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [
+          "Dynamic load trace showing which backend InitModule is chosen for a given GPU"
+        ],
+        "binding": {
+          "obligation_id": "xraienhance.runtime.inference-backends",
+          "owner": {
+            "module_path": "C:/Program Files (x86)/Digiarty/Winxvideo AI/InferenceOnnx.dll",
+            "symbol": "InitModule",
+            "owner_sha256": "75c2aa1508fe807aa79e19750ab711487ffd8ae9754530608e0c29a1256622f9"
+          },
+          "parser_type": null,
+          "original_cases": [
+            {
+              "kind": "positive",
+              "evidence_id": "ev_7dcdf57fe0d9021dd5c37a4aac479d5d3f171a86b7ec8aba5616bf68e4301b08",
+              "location": "PE import of onnxruntime.dll"
+            }
+          ],
+          "fixtures": [],
+          "verifier": null
+        },
+        "status": "blocked",
+        "diagnostics": [
+          {
+            "code": "dependency-open",
+            "detail": "Dependency obligation is not verified: xraienhance.native-abi.ai-products."
+          },
+          {
+            "code": "missing-case",
+            "detail": "Required positive fixture is missing."
+          },
+          {
+            "code": "missing-verifier",
+            "detail": "No verifier claim is bound to this obligation."
+          }
+        ]
+      }
+    ],
+    "evidence_links": [
+      "ev_04a804f3077431da60d818c7959229034fe61b49b605e47a9f5151ef997f814f",
+      "ev_36f477308c308cf7356f8239391288f2ef2a06c30426a19fae859b709b03fc9c",
+      "ev_6cd07b59d00f14ce34fad28913ec1962e64185bb6a7ae214a45a4610f0ca3294",
+      "ev_793a44e85850b9e43b279e0c72c9d04e8c98a6518efc4c82018d14eb4c49b191",
+      "ev_7dcdf57fe0d9021dd5c37a4aac479d5d3f171a86b7ec8aba5616bf68e4301b08",
+      "ev_a4fdc258dcfd9e643f7a0d5a3709cccb5cde4a327e6e3b19144120e9b64d46a3",
+      "ev_a6031b64e0bcb1df0da07e125bbcac4c491b63263f8773e599ba6e00a876f669",
+      "ev_c3ea5a3efdb4bc497bce6dbfa2e5ffbf8552d11eebcfbca863a38d51d2705774",
+      "ev_f67f6d408bb5675fff8441c74a9a10cb60803979c88baff0ff2cc479c92705f7"
+    ],
+    "limitations": []
+  },
+  "confidence": "inferred",
+  "authority": "analyst-inference",
+  "environment": null,
+  "limitations": [
+    "Artifact identity is unavailable for this observation."
+  ],
+  "relationship_coverage": null,
+  "locations": [],
+  "evidence_links": [
+    "ev_04a804f3077431da60d818c7959229034fe61b49b605e47a9f5151ef997f814f",
+    "ev_36f477308c308cf7356f8239391288f2ef2a06c30426a19fae859b709b03fc9c",
+    "ev_6cd07b59d00f14ce34fad28913ec1962e64185bb6a7ae214a45a4610f0ca3294",
+    "ev_793a44e85850b9e43b279e0c72c9d04e8c98a6518efc4c82018d14eb4c49b191",
+    "ev_7dcdf57fe0d9021dd5c37a4aac479d5d3f171a86b7ec8aba5616bf68e4301b08",
+    "ev_a4fdc258dcfd9e643f7a0d5a3709cccb5cde4a327e6e3b19144120e9b64d46a3",
+    "ev_a6031b64e0bcb1df0da07e125bbcac4c491b63263f8773e599ba6e00a876f669",
+    "ev_c3ea5a3efdb4bc497bce6dbfa2e5ffbf8552d11eebcfbca863a38d51d2705774",
+    "ev_f67f6d408bb5675fff8441c74a9a10cb60803979c88baff0ff2cc479c92705f7"
+  ]
+}

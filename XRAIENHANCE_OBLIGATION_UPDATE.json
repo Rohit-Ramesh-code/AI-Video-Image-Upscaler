@@ -1,0 +1,56 @@
+{
+  "schema": "XRAIENHANCEGhidraFollowUp",
+  "ghidra": "12.1.4",
+  "formal_ledger": "XRAIENHANCE_OBLIGATION_LEDGER.json",
+  "formal_ledger_id": "rol_ee5f9da02f442dd9e79a54f1958150ab9121b56f50e56415cea01e17a21b575e",
+  "formal_status": "open",
+  "note": "The signed ReconstructionObligationLedger was not rewritten. REA only marks an obligation verified after a native-ABI fixture and a passing verifier. These rows record the targeted Ghidra evidence.",
+  "questions": [
+    {
+      "id": "spawn",
+      "status": "observed",
+      "summary": "DgProgressOutPutThread constructs a QProcess, stores the program name aiproc.exe, copies the system environment, and connects finished plus readyReadStandardError. A QFile and QFileSystemWatcher guard a JSON file.",
+      "evidence_ids": [
+        "ev_7d18e4141885ad8609e6238dfdc44ea7049945bce5260148619ae2cb7b210a4c",
+        "ev_a26214027133c5dcb7605594a7fde65e94bcb986e31e7eacb476d1fd37048f15"
+      ]
+    },
+    {
+      "id": "tensor-layout",
+      "status": "partial",
+      "summary": "Both ImageAI::DoInference overloads are mutex wrappers that pass width and height to a backend vtable. DgAIFactory::RGBA2RGB emits packed premultiplied RGB24 (AV_PIX_FMT_RGB24 = 2) from RGBA (format 0x1a), with alpha divided by 255. NCHW versus NHWC for the float buffers is not in those functions.",
+      "evidence_ids": [
+        "ev_c939ec626a3aa9dc0ffb07a221bd303805a9004094de5c8b2b76d3cf67a7002e",
+        "ev_64fe7a5af09d1875054cce43d4ee5ab6d9adec3290df7e8be475ec1933c0195e",
+        "ev_e50fc3fc0e839d9b78afe3f081aaf8ba1944feac84394d262d44b1e3b58824e8"
+      ]
+    },
+    {
+      "id": "tile-size",
+      "status": "partial",
+      "summary": "setTileSize stores an int in the static tile_size. CalculateTileSize_video selects the catalog resolution pair closest to the frame, or the only pair when the vector has one element. Overlap and blend were not extracted.",
+      "evidence_ids": [
+        "ev_a1a419f1ca1f7217e7ba3fdaf29d905ac21ab225cecd8a5a9d8fbaf9b5426272",
+        "ev_c1babd3526645614dfe25b18b5e607775e2234dbbb8c786129e81ed120b8aae2"
+      ]
+    },
+    {
+      "id": "backend-select",
+      "status": "observed-names",
+      "summary": "ImageAI::Init references /InferenceTensorRT.dll, /InferenceTensorRT_V10.dll, /InferenceOnnx.dll, and /InferenceOpenVINO.dll, then resolves InitModule through DynamicLoading::GetFunction.",
+      "evidence_ids": [
+        "ev_01ac381b59e8c9e2a1b636ed47cc4b98547d6e52fd4504e4562c06e540ecbfb9",
+        "ev_5e37cefa2b9e95d430e85d49186f948c10a0d56eb3857f8607c298b2f258fb42"
+      ]
+    },
+    {
+      "id": "encoder-names",
+      "status": "observed",
+      "summary": "FUN_14003f1e0 returns h264_nvenc, h264_qsv, h264_amf, h264_videotoolbox, hevc_nvenc, hevc_qsv, hevc_amf, hevc_videotoolbox, prores, or libsvtav1. Its caller reaches avcodec_find_encoder_by_name.",
+      "evidence_ids": [
+        "ev_7c6ec2867616c27ad902bf9fb8b85c86ce3ceba7eb4496f48e167b43f0a320d5",
+        "ev_6b21471a0b3ed7e32726a9f97a1521181cdbb3ca176b38da6ecd6500e7bbfd07"
+      ]
+    }
+  ]
+}

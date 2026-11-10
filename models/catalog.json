@@ -1,0 +1,136 @@
+{
+  "note": "Open-weight substitutes for the XRAIENHANCE runner. These files are not Winxvideo AI weights, and output will not match that product.",
+  "onnx": [
+    {
+      "style": "detail",
+      "scale": 1,
+      "file": "models/onnx/scunet_color_real_gan.onnx",
+      "runnable": true,
+      "sha256": "8dd45147469ed991eeb1cb448ec2eeaa79475401e174bbaaaefa730ebac47e42",
+      "license": "MIT",
+      "source": "https://huggingface.co/Rennart/RennartDenoise-onnx",
+      "io": "NCHW RGB float 0..1, same width and height"
+    },
+    {
+      "style": "detail",
+      "scale": 2,
+      "file": "models/onnx/RealESRGAN_x2plus.onnx",
+      "runnable": true,
+      "sha256": "241922648ac9cdc3b590b9f7af5835c36ca6b501d25945ecc5a40af2f756ab5c",
+      "license": "BSD-3-Clause",
+      "source": "https://huggingface.co/Rennart/RennartDenoise-onnx",
+      "io": "NCHW RGB float 0..1, spatial scale 2"
+    },
+    {
+      "style": "detail",
+      "scale": 4,
+      "file": "models/onnx/RealESRGAN_x4plus.onnx",
+      "runnable": true,
+      "sha256": "c6a0cc3b0535ea566f30f20b8dd42f0462502b9e22cf45ea6e0b3ccf55d03d98",
+      "license": "BSD-3-Clause",
+      "source": "https://huggingface.co/relax123666/clearpic-models",
+      "io": "NCHW RGB float 0..1, spatial scale 4"
+    },
+    {
+      "style": "smooth",
+      "scale": 1,
+      "file": "models/onnx/scunet_color_real_psnr.onnx",
+      "runnable": true,
+      "sha256": "491954851e54f935009918d5ccd4dde2d22e930da3c251877ebdafa2c204bcf9",
+      "license": "MIT",
+      "source": "https://huggingface.co/Rennart/RennartDenoise-onnx",
+      "io": "NCHW RGB float 0..1, same width and height"
+    },
+    {
+      "style": "smooth",
+      "scale": 4,
+      "file": "models/onnx/realesr-general-wdn-x4v3.onnx",
+      "runnable": true,
+      "sha256": "293f5cc725c13d6af37e85e49650c414d012a4038b13db124b8cbc9d62ecb165",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/styler00dollar/VSGAN-tensorrt-docker/releases/tag/models",
+      "io": "NCHW RGB float 0..1, spatial scale 4"
+    },
+    {
+      "style": "anime",
+      "scale": 4,
+      "file": "models/onnx/realesr-animevideov3.onnx",
+      "runnable": true,
+      "sha256": "58425bdf2a28df7109aeefdc94d1b7366eac85414f6cd6f2fba41259f9d3307f",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/styler00dollar/VSGAN-tensorrt-docker/releases/tag/models",
+      "io": "NCHW RGB float 0..1, spatial scale 4"
+    },
+    {
+      "style": null,
+      "scale": 4,
+      "file": "models/onnx/realesr-general-x4v3.onnx",
+      "runnable": true,
+      "sha256": "f788518cc66e302bc9b6946016e989dd9374f1012d5b6c0c7e753904ef3f99e4",
+      "license": "BSD-3-Clause",
+      "source": "https://huggingface.co/relax123666/clearpic-models",
+      "io": "Faster general 4x model. Pass its path as the job model to use it instead of RealESRGAN_x4plus."
+    },
+    {
+      "style": null,
+      "scale": 4,
+      "file": "models/onnx/RealESRGAN_x4plus_anime_6B.onnx",
+      "runnable": true,
+      "sha256": "0c057f87e0addfa3421d68230deda8773f7598b48bd5da544606ff98e245c4af",
+      "license": "BSD-3-Clause",
+      "source": "https://huggingface.co/relax123666/clearpic-models",
+      "io": "Anime illustration 4x. Pass its path as the job model."
+    },
+    {
+      "style": "interpolate",
+      "scale": 2,
+      "file": "models/onnx/rife_v426_x2.onnx",
+      "runnable": false,
+      "sha256": "51dde376c8bd71baab7ffab7e436188b5493f8e5e0308b6b05b0f3c700ae2737",
+      "license": "MIT",
+      "source": "https://huggingface.co/Gaurox/frameshift-models",
+      "io": "Two inputs, img0 and img1, each NCHW RGB 0..1. Height and width must be multiples of 64. Output name middle, same resolution. The single-frame runner does not call this file."
+    },
+    {
+      "style": null,
+      "scale": 2,
+      "file": "models/onnx/cugan_up2x-denoise3x.onnx",
+      "runnable": false,
+      "sha256": "bb52b088acf5d78932e2d9339586a4cb7102108e8d918ac109b1c13517369650",
+      "license": "MIT",
+      "source": "https://github.com/styler00dollar/VSGAN-tensorrt-docker/releases/tag/models",
+      "io": "ONNX Runtime 1.24 rejects ReduceMean axes on this file. Use the ncnn Real-CUGAN weights instead."
+    },
+    {
+      "style": null,
+      "scale": 3,
+      "file": "models/onnx/cugan_up3x-denoise3x.onnx",
+      "runnable": false,
+      "sha256": "4ee52359c543cdd7d168bbdd90e22fdd14e63168bc0a8433d3f210745b62a373",
+      "license": "MIT",
+      "source": "https://github.com/styler00dollar/VSGAN-tensorrt-docker/releases/tag/models",
+      "io": "ONNX Runtime 1.24 rejects ReduceMean axes on this file. Use the ncnn Real-CUGAN weights instead."
+    },
+    {
+      "style": null,
+      "scale": 4,
+      "file": "models/onnx/cugan_up4x-denoise3x.onnx",
+      "runnable": false,
+      "sha256": "3943ef7a128559a3789e56358b15f9e40312d09c18464c77312346013c600f18",
+      "license": "MIT",
+      "source": "https://github.com/styler00dollar/VSGAN-tensorrt-docker/releases/tag/models",
+      "io": "ONNX Runtime 1.24 rejects ReduceMean axes on this file. Use the ncnn Real-CUGAN weights instead."
+    }
+  ],
+  "ncnn": [
+    "tools/realesrgan/realesrgan-ncnn-vulkan.exe",
+    "tools/realesrgan/models/realesr-animevideov3-x2.param",
+    "tools/realesrgan/models/realesr-animevideov3-x3.param",
+    "tools/realesrgan/models/realesr-animevideov3-x4.param",
+    "tools/realcugan/realcugan-ncnn-vulkan-20220728-windows/realcugan-ncnn-vulkan.exe",
+    "tools/realcugan/realcugan-ncnn-vulkan-20220728-windows/models-se/up2x-denoise3x.param",
+    "tools/realcugan/realcugan-ncnn-vulkan-20220728-windows/models-se/up3x-denoise3x.param",
+    "tools/realcugan/realcugan-ncnn-vulkan-20220728-windows/models-se/up4x-denoise3x.param",
+    "tools/rife/rife-ncnn-vulkan-20221029-windows/rife-ncnn-vulkan.exe"
+  ]
+}
