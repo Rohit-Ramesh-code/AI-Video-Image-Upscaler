@@ -17,7 +17,7 @@ from xraienhance.color import nchw_array_to_rgb, rgb_bytes_to_nchw
 from xraienhance.contracts import BACKEND_ORDER
 
 
-_SESSIONS: dict[str, object] = {}
+_SESSIONS: dict[tuple, object] = {}
 _COMPILED: dict[tuple[str, int, int, str], object] = {}
 _OPENVINO_READY = False
 
@@ -41,25 +41,48 @@ def available_backends() -> list[str]:
     return found
 
 
-def _providers() -> list[str]:
+def _provider_list(gpu_index: int | None, fp16: bool) -> tuple[list, str]:
+    """ONNX providers for one GPU index.
+
+    DirectML stays FP32 because the open models are FP32 and DirectML has no
+    FP16 switch. When Fast Mode asks for fp16 and CUDA is installed, CUDA is
+    placed first with TF32 enabled. A negative index forces the CPU provider.
+    """
     import onnxruntime as ort
 
     available = set(ort.get_available_providers())
-    chosen = [
-        name
-        for name in ("DmlExecutionProvider", "CUDAExecutionProvider", "CPUExecutionProvider")
-        if name in available
-    ]
-    return chosen or ["CPUExecutionProvider"]
+    if gpu_index is not None and gpu_index < 0:
+        return ["CPUExecutionProvider"], "fp32"
+    device_id = "0" if gpu_index is None else str(gpu_index)
+    providers: list = []
+    precision = "fp32"
+    cuda_options = {"device_id": device_id}
+    if fp16:
+        cuda_options["use_tf32"] = "1"
+    if fp16 and "CUDAExecutionProvider" in available:
+        providers.append(("CUDAExecutionProvider", cuda_options))
+        precision = "tf32"
+    if "DmlExecutionProvider" in available:
+        providers.append(("DmlExecutionProvider", {"device_id": device_id}))
+    if "CUDAExecutionProvider" in available and not (fp16 and providers and providers[0][0] == "CUDAExecutionProvider"):
+        providers.append(("CUDAExecutionProvider", cuda_options))
+    if "CPUExecutionProvider" in available or not providers:
+        providers.append("CPUExecutionProvider")
+    return providers, precision
 
 
-def _session(model_path: str):
+def _session(model_path: str, gpu_index: int | None = None, fp16: bool = False):
     import onnxruntime as ort
 
-    session = _SESSIONS.get(model_path)
+    key = (model_path, gpu_index, bool(fp16))
+    session = _SESSIONS.get(key)
     if session is None:
-        session = ort.InferenceSession(model_path, providers=_providers())
-        _SESSIONS[model_path] = session
+        providers, precision = _provider_list(gpu_index, fp16)
+        options = ort.SessionOptions()
+        options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        session = ort.InferenceSession(model_path, sess_options=options, providers=providers)
+        session.xrai_precision = precision  # type: ignore[attr-defined]
+        _SESSIONS[key] = session
     return session
 
 
@@ -118,11 +141,15 @@ def run_tile(
     backend: str,
     model_path: str | None,
     openvino_device: str = "CPU",
+    gpu_index: int | None = None,
+    fp16: bool = False,
 ) -> tuple[bytes, str]:
     if backend == "auto":
         backend = _auto_backend(model_path)
     if backend == "onnx" and model_path:
-        return _run_onnx(rgb, width, height, model_path), "onnx"
+        session = _session(model_path, gpu_index, fp16)
+        precision = getattr(session, "xrai_precision", "fp32")
+        return _run_onnx(rgb, width, height, model_path, session), f"onnx:{precision}"
     if backend == "openvino" and model_path:
         return _run_openvino(rgb, width, height, model_path, openvino_device), f"openvino:{openvino_device}"
     if backend == "tensorrt":
@@ -140,11 +167,12 @@ def _auto_backend(model_path: str | None) -> str:
     return "copy"
 
 
-def _run_onnx(rgb: bytes, width: int, height: int, model_path: str) -> bytes:
+def _run_onnx(rgb: bytes, width: int, height: int, model_path: str, session=None) -> bytes:
     import numpy as np
 
     tensor = rgb_bytes_to_nchw(rgb, width, height).reshape(1, 3, height, width)
-    session = _session(model_path)
+    if session is None:
+        session = _session(model_path)
     inputs = session.get_inputs()
     if len(inputs) != 1:
         raise ValueError(f"{model_path} expects {len(inputs)} inputs; the frame runner takes one RGB tile")

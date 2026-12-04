@@ -12,7 +12,7 @@ It was built as a **clean-room rebuild** of the ideas inside a commercial AI vid
 | --- | --- | --- |
 | **Video** | **Yes. This is what the app is made for.** | `.mp4 .mkv .mov .avi` show in the file picker. Any format FFmpeg can read should work. |
 | **Image** | **No, not as a real feature.** | There is no image mode. A PNG or JPG is read as a 1-frame video. The result is a 1-frame **H.264 video**. If you name the output `.png`, it is still H.264 data inside a wrongly named file. It is not a real PNG. I tested this. |
-| **Audio** | **No.** | Sound is removed from the output (`-an`). The result is silent. |
+| **Audio** | **Yes.** | The source audio is copied. If the player cannot take that codec inside MP4, it is re-encoded as AAC, 128 kbps, 44.1 kHz, stereo. |
 
 Output is always an **MP4-style video** made with the encoder you pick.
 
@@ -22,7 +22,9 @@ Output is always an **MP4-style video** made with the encoder you pick.
 
 ![UI](assets/ui.png)
 
-> The screenshot above is the main form. Below it is a log box that shows progress.
+> The window is the enhance screen: an Original pane and a Preview pane, then **Gen Detail v2**, **Real Smooth v2**, **Anime**, **1× / 2× / 4×**, **Fast Mode**, and **High Quality Mode**. The log under the buttons shows progress.
+
+The Preview line `4K (3840 × 2160) · coded 3840 × 2176` means the picture was scaled by 2 from a 1920×1088 frame. The coded frame is the larger one. It is not a smaller video.
 
 ### Input
 The video you want to enhance.
@@ -51,7 +53,7 @@ How the finished video is compressed and saved. It is a **speed and compatibilit
 
 - If your chosen encoder fails to start, the app **retries with `libx264`**. The log shows which one was used.
 - Pick the one that matches your graphics card. When unsure, pick `libx264`.
-- You can't set bitrate or quality here. The encoder uses its own defaults.
+- **High Quality Mode** (the default) sets a real target: NVIDIA `CQ 21` with preset `slow`, or CPU `CRF 19` with preset `slow`. A 2× file stays larger than the source. **Fast Mode** uses the faster preset and does not set that target.
 
 ### Style
 Which kind of AI model cleans up the picture.
@@ -75,12 +77,12 @@ Which scales each style supports:
 If you pick a pair marked **No**, the job stops right away. The log lists the pairs that do work.
 
 ### Scale
-How many times bigger the output is. `2` turns 1920×1088 into 3840×2176.
+How many times bigger the output is. `2` turns a coded 1920×1088 frame into a coded **3840×2176** frame. That is four times the pixels. The name “4K (3840×2160)” is the label Winxvideo shows; the encoder does not crop 2176 back to 2160. 2176 is the 16-pixel-aligned height (1088×2), so the picture is larger than the source, not smaller.
 
 - `1` keeps the size. The AI only cleans the picture.
-- `2`, `3`, `4` make it bigger. Bigger means **slower** and a **bigger file**.
-- `3` only works with `copy`.
-- **With `copy` the picture is just stretched (nearest-neighbor).** It looks blocky and has no AI.
+- `2` and `4` make it bigger. At High Quality, bigger means **slower** and a **bigger file**.
+- `3` is command-line only, and only with `--style copy`.
+- **With `copy` / No AI the picture is just stretched (nearest-neighbor).** It looks blocky and has no AI.
 
 ### Tile
 The AI can't always handle a whole frame at once. It would run out of graphics memory. So the frame is cut into **square pieces**. Each piece is enhanced alone, then put back together.
@@ -144,38 +146,89 @@ These are not in the UI.
 ### Known limits
 - **All frames are kept in RAM** before saving. Long or high-resolution videos can use a lot of memory.
 - It is **not fast**. Frames are handled one by one and some steps run in plain Python.
-- **No audio** in the output.
-- **No frame interpolation, stabilization, or audio denoise yet.** A RIFE model is in the catalog but is not wired in.
+- Audio is copied into the MP4, or re-encoded as AAC 128 kbps when copy is refused.
+- Frame interpolation and stabilization are in the window. Notes are in `docs/features/`. There is no separate audio-denoise stage.
 - QSV and AMF encoders are listed but not tested. They fall back to `libx264` if they fail.
 - Output will **not** match Winxvideo AI. The models are different.
 
 ---
 
-## Quick start
+## Install on Windows
+
+Clone the project, paste the install command, then double-click the shortcut. Later fixes come from `git pull`. There is no separate installer to rebuild.
+
+You need Python 3.14, Git, and FFmpeg (`ffmpeg` and `ffprobe`). The script does not download them. If one is missing it prints the `winget` command and stops.
+
+| Program | If it is missing |
+| --- | --- |
+| Python 3.14 | `winget install --id Python.Python.3.14 -e` |
+| Git | `winget install --id Git.Git -e` |
+| FFmpeg | `winget install --id Gyan.FFmpeg -e` |
+
+Close that window and open a new PowerShell after a `winget` install so PATH is fresh.
+
+FFmpeg is found in this order: `XRAIENHANCE_FFMPEG`, a build under `tools/ffmpeg-591/` or `tools/ffmpeg/`, then `ffmpeg` on PATH. `ffprobe` has to be next to that `ffmpeg`, on PATH, or in `XRAIENHANCE_FFPROBE`. Two-pass stabilization needs a build that includes the `vidstab` filters. The Gyan full build and `tools/ffmpeg-591/` do.
+
+`models/onnx/` and `tools/` are not in git (they are large). The window still opens without the model files. An enhance job needs the ONNX files listed in `models/catalog.json`.
+
+### Clone
 
 ```powershell
-py -3.14 -m pip install -r requirements.txt
-py -3.14 apps\xrai-ui.py
+git clone https://github.com/Rohit-Ramesh-code/AI-Video-Image-Upscaler.git
+cd AI-Video-Image-Upscaler
 ```
+
+### Install
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+That creates `.venv` in this folder, installs `requirements.txt`, checks Python, Git, and FFmpeg, and adds shortcuts. Run it again any time. An existing `.venv` is reused, not deleted.
+
+### Launch
+
+Double-click **XRAI Enhance** on the Desktop or in the Start Menu. The window opens and no console stays open.
+
+From PowerShell, in this folder:
+
+```powershell
+.\.venv\Scripts\pythonw.exe apps\xrai-ui.py
+```
+
+Use `python.exe` instead of `pythonw.exe` when you want errors printed in the terminal. `launch.vbs` does the same no-console start as the shortcut.
 
 Command line (no UI):
 
 ```powershell
-py -3.14 -m xraienhance --input in.mp4 --output out.mp4 --style detail --scale 2 --tile 768 --encoder h264_nvenc --backend auto
+.\.venv\Scripts\python.exe -m xraienhance --input in.mp4 --output out.mp4 --style detail --scale 2 --tile 768 --encoder h264_nvenc --backend auto
 # or with a job file written by the UI
-py -3.14 -m xraienhance --job xrai-job.json
+.\.venv\Scripts\python.exe -m xraienhance --job xrai-job.json
 ```
 
 Self-check (no video needed):
 
 ```powershell
-py -3.14 -m xraienhance.selfcheck
+.\.venv\Scripts\python.exe -m xraienhance.selfcheck
 ```
 
-You also need these local folders. Git ignores them because they are large.
+### Update
 
-- `models/onnx/` holds the ONNX files listed in `models/catalog.json`.
-- `tools/ffmpeg-591/` holds an FFmpeg build. Or put `ffmpeg` on your `PATH`. Or set `XRAIENHANCE_FFMPEG`.
+Double-click **Update XRAI Enhance** in the Start Menu, or run this in the project folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\update.ps1
+```
+
+That is `git pull --ff-only` plus a refresh of the packages in `.venv`. If you move the folder, run `install.ps1` again so the shortcuts point at the new path.
+
+### Remove the shortcuts
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
+```
+
+That deletes the Desktop and Start Menu shortcuts only. The folder and `.venv` stay. Delete the folder when you want the app gone.
 
 ---
 
@@ -280,6 +333,10 @@ The formal REA obligation ledger is still **open**. It needs native-ABI fixtures
 ## Project layout
 
 ```text
+install.ps1                 create .venv, install packages, add shortcuts
+update.ps1                  git pull and refresh packages
+uninstall.ps1               remove Desktop and Start Menu shortcuts
+launch.vbs                  open the UI with no console window
 apps/
   xrai-ui.py              start the desktop UI
   xrai-worker.py          start the worker from the command line
@@ -292,7 +349,14 @@ xraienhance/
   color.py                RGB <-> float tensor conversion
   catalog.py              picks a model by style and scale
   contracts.py            encoder names and constants from Ghidra
+  super_resolution.py     scale, deinterlace, and GPU choice
+  frame_interpolation.py  2x-5x interpolation, RIFE or ffmpeg fallback
+  stabilization.py        ffmpeg vidstab or deshake
+  player_logic.py         timeline and trim decisions
+  preview_decode.py       small preview frames
+  win_drop.py             Explorer file drop onto the window
   selfcheck.py            quick tests, no video needed
+docs/features/            notes for the newer stages
 models/
   catalog.json            model list, licenses, checksums
   onnx/                   ONNX models (git-ignored)
