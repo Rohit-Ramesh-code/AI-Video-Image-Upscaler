@@ -49,6 +49,16 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host ""
+Write-Host "Downloading large FFmpeg files from Git LFS..."
+& git lfs pull
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "git lfs pull did not finish. The ONNX models are normal git files and are already in models\onnx."
+    Write-Host "ffmpeg.exe, ffprobe.exe, and ffplay.exe need Git LFS. Install it, then run update.ps1 again:"
+    Write-Host "  git lfs install"
+    Write-Host "Or put FFmpeg on PATH with: winget install --id Gyan.FFmpeg -e"
+}
+
+Write-Host ""
 Write-Host "Refreshing Python packages..."
 & $venvPython -m pip install --disable-pip-version-check -r (Join-Path $RepoRoot "requirements.txt")
 if ($LASTEXITCODE -ne 0) {

@@ -52,14 +52,26 @@ function Find-Python314 {
     return $null
 }
 
+function Test-LfsPointer([string]$Path) {
+    if (-not (Test-Path -LiteralPath $Path)) { return $false }
+    $item = Get-Item -LiteralPath $Path
+    if ($item.Length -gt 1024) { return $false }
+    $head = Get-Content -LiteralPath $Path -TotalCount 1 -ErrorAction SilentlyContinue
+    return ($head -like "version https://git-lfs.github.com/spec/*")
+}
+
 function Find-FfmpegPair {
+    $script:SawLfsPointer = $false
     $ffmpeg = $env:XRAIENHANCE_FFMPEG
     if ($ffmpeg -and (Test-Path -LiteralPath $ffmpeg)) {
         $dir = Split-Path -Parent $ffmpeg
         $probe = $env:XRAIENHANCE_FFPROBE
         if (-not $probe) { $probe = Join-Path $dir "ffprobe.exe" }
-        if (Test-Path -LiteralPath $probe) {
+        if ((Test-Path -LiteralPath $probe) -and -not (Test-LfsPointer $ffmpeg) -and -not (Test-LfsPointer $probe)) {
             return $ffmpeg
+        }
+        if ((Test-LfsPointer $ffmpeg) -or (Test-LfsPointer $probe)) {
+            $script:SawLfsPointer = $true
         }
     }
 
@@ -71,9 +83,12 @@ function Find-FfmpegPair {
             Where-Object { $_.Directory.Name -eq "bin" })
         foreach ($hit in $hits) {
             $probe = Join-Path $hit.DirectoryName "ffprobe.exe"
-            if (Test-Path -LiteralPath $probe) {
-                return $hit.FullName
+            if (-not (Test-Path -LiteralPath $probe)) { continue }
+            if ((Test-LfsPointer $hit.FullName) -or (Test-LfsPointer $probe)) {
+                $script:SawLfsPointer = $true
+                continue
             }
+            return $hit.FullName
         }
     }
 
@@ -132,14 +147,25 @@ if (-not (Test-Path -LiteralPath (Join-Path $RepoRoot ".git"))) {
 
 $ffmpeg = Find-FfmpegPair
 if (-not $ffmpeg) {
+    $lfsHint = ""
+    if ($script:SawLfsPointer) {
+        $lfsHint = @"
+
+The copy under tools\ffmpeg-591 is a Git LFS pointer, not the real program. From this folder run:
+
+  git lfs install
+  git lfs pull
+
+"@
+    }
     Fail @"
 FFmpeg was not found. The app needs both ffmpeg.exe and ffprobe.exe.
-
+$lfsHint
 Install the full build, close this window, open a new PowerShell, and run this script again:
 
   winget install --id Gyan.FFmpeg -e
 
-A copy under tools\ffmpeg-591\ (bin\ffmpeg.exe and bin\ffprobe.exe) is also accepted.
+A real copy under tools\ffmpeg-591\ (bin\ffmpeg.exe and bin\ffprobe.exe) is also accepted.
 Or set XRAIENHANCE_FFMPEG to ffmpeg.exe. ffprobe.exe must sit in that same folder, or set XRAIENHANCE_FFPROBE.
 "@
 }
@@ -188,7 +214,8 @@ if (Test-Path -LiteralPath $onnxDir) {
 if ($onnx.Count -eq 0) {
     Write-Host ""
     Write-Host "Note: models\onnx has no .onnx files. The window still opens."
-    Write-Host "An enhance job needs the files listed in models\catalog.json. Git does not store those files."
+    Write-Host "Those files are in this git repository. From this folder run: git pull"
+    Write-Host "An enhance job needs the files listed in models\catalog.json."
 }
 
 Write-Step "Installing shortcuts"

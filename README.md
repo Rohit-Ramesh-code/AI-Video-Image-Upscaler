@@ -167,15 +167,31 @@ You need Python 3.14, Git, and FFmpeg (`ffmpeg` and `ffprobe`). The script does 
 
 Close that window and open a new PowerShell after a `winget` install so PATH is fresh.
 
-FFmpeg is found in this order: `XRAIENHANCE_FFMPEG`, a build under `tools/ffmpeg-591/` or `tools/ffmpeg/`, then `ffmpeg` on PATH. `ffprobe` has to be next to that `ffmpeg`, on PATH, or in `XRAIENHANCE_FFPROBE`. Two-pass stabilization needs a build that includes the `vidstab` filters. The Gyan full build and `tools/ffmpeg-591/` do.
+A clone includes the ONNX models in `models/onnx/`, the original `.pth` weights in `models/weights/`, and the NCNN tools under `tools/`. An enhance job uses the files listed in `models/catalog.json`.
 
-`models/onnx/` and `tools/` are not in git (they are large). The window still opens without the model files. An enhance job needs the ONNX files listed in `models/catalog.json`.
+FFmpeg is found in this order: `XRAIENHANCE_FFMPEG`, a build under `tools/ffmpeg-591/` or `tools/ffmpeg/`, then `ffmpeg` on PATH. `ffprobe` has to be next to that `ffmpeg`, on PATH, or in `XRAIENHANCE_FFPROBE`. Two-pass stabilization needs a build that includes the `vidstab` filters. The copy in `tools/ffmpeg-591/` and the Gyan full build both do.
+
+GitHub rejects a normal file over 100 MB. `ffmpeg.exe`, `ffprobe.exe`, and `ffplay.exe` in `tools/ffmpeg-591/` are each about 187 MB, so those three files are stored with Git LFS. The model files are ordinary git files. Install Git LFS once, then use the clone commands below. `git lfs pull` downloads those three programs.
+
+If `git lfs pull` cannot fetch them, install FFmpeg on PATH instead. Close that window, open a new PowerShell, and continue with the install command below.
+
+```powershell
+winget install --id Gyan.FFmpeg -e
+```
+
+The same build that lives in this repo is also at:
+
+https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-01-31-12-57/ffmpeg-N-122607-g50bcc96a75-win64-gpl.zip
+
+Unzip it so `bin\ffmpeg.exe` and `bin\ffprobe.exe` sit under `tools\ffmpeg-591\`.
 
 ### Clone
 
 ```powershell
+git lfs install
 git clone https://github.com/Rohit-Ramesh-code/AI-Video-Image-Upscaler.git
 cd AI-Video-Image-Upscaler
+git lfs pull
 ```
 
 ### Install
@@ -291,7 +307,7 @@ These are **open-weight substitutes**. They have their own licenses. They are **
 - `rife_v426_x2.onnx` is a frame-interpolation model. It needs two input frames. The single-frame runner can't use it.
 - `cugan_up{2,3,4}x-denoise3x.onnx` (Real-CUGAN) are rejected by ONNX Runtime 1.24 (`ReduceMean` axes).
 
-Download links and checksums are in [`models/catalog.json`](models/catalog.json). The `.pth` files in `models/weights/` are the original PyTorch weights.
+The ONNX files are in `models/onnx/`. The `.pth` files in `models/weights/` are the original PyTorch weights. Checksums and upstream sources are in [`models/catalog.json`](models/catalog.json).
 
 ---
 
@@ -359,9 +375,9 @@ xraienhance/
 docs/features/            notes for the newer stages
 models/
   catalog.json            model list, licenses, checksums
-  onnx/                   ONNX models (git-ignored)
-  weights/                original .pth weights (git-ignored)
-tools/                    FFmpeg and NCNN tools (git-ignored)
+  onnx/                   ONNX models (included in git)
+  weights/                original .pth weights (included in git)
+tools/                    NCNN tools, plus FFmpeg (the three large exe files use Git LFS)
 XRAIENHANCE_ARCHITECTURE.md        full reverse-engineering notes
 XRAIENHANCE_OBLIGATION_LEDGER.json REA ledger (open)
 XRAIENHANCE_OBLIGATION_UPDATE.json Ghidra follow-up answers
