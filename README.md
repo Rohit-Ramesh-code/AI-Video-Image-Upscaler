@@ -222,6 +222,14 @@ Command line (no UI):
 .\.venv\Scripts\python.exe -m xraienhance --job xrai-job.json
 ```
 
+Job API (optional, for another app to submit work). The window and the command above stay as they are:
+
+```powershell
+.\.venv\Scripts\python.exe -m xraienhance.job_api --host 0.0.0.0 --port 8765
+```
+
+`GET /health` checks the process. `POST /v1/jobs` takes a multipart `video` file and an optional `settings` JSON object with the same fields the window saves (model, scale, resolution or enhance, deinterlace, interpolation, stabilization, export, trim). `GET /v1/jobs/{id}` returns status. `GET /v1/jobs/{id}/output` returns the finished video. `POST /v1/jobs/{id}/cancel` stops a job. Set `XRAIENHANCE_API_TOKEN` to require `Authorization: Bearer`. Leave it empty for the same open local use as the CLI. The API runs one job at a time and does not replace `xrai-job.json`.
+
 Self-check (no video needed):
 
 ```powershell
@@ -359,6 +367,7 @@ apps/
 xraienhance/
   ui.py                   Tkinter form
   worker.py               job runner: decode, tile, infer, encode
+  job_api.py              optional HTTP job API; the desktop app does not use it
   infer.py                ONNX Runtime and OpenVINO backends
   ffmpeg_io.py            FFmpeg probe, decode, encode, encoder fallback
   tiles.py                tile math, cut and paste

@@ -10,7 +10,6 @@ import json
 import os
 import shutil
 import subprocess
-import time
 from pathlib import Path
 
 from xraienhance.contracts import QUALITY_HIGH, encoder_args, output_pix_fmt
@@ -186,25 +185,6 @@ _H264_HARDWARE_TO_HEVC = {
 }
 
 
-def _agent_log(hypothesis_id: str, location: str, message: str, data: dict) -> None:
-    # region agent log
-    try:
-        payload = {
-            "sessionId": "c4eb2a",
-            "hypothesisId": hypothesis_id,
-            "location": location,
-            "message": message,
-            "data": data,
-            "timestamp": int(time.time() * 1000),
-            "runId": "post-fix",
-        }
-        with open(r"c:\Users\rameshrt\freeaienh\.cursor\debug-c4eb2a.log", "a", encoding="utf-8") as handle:
-            handle.write(json.dumps(payload) + "\n")
-    except OSError:
-        pass
-    # endregion
-
-
 def _encoder_fallbacks(encoder: str, width: int, height: int) -> list[str]:
     oversized = width > _H264_MAX_SIDE or height > _H264_MAX_SIDE
     hevc = _H264_HARDWARE_TO_HEVC.get(encoder)
@@ -241,25 +221,6 @@ def encode_rgb24(
     buffered = list(frames)
     out_w, out_h = (int(scale_to[0]), int(scale_to[1])) if scale_to else (width, height)
     fallbacks = _encoder_fallbacks(encoder, out_w, out_h)
-    # region agent log
-    _agent_log(
-        "A",
-        "ffmpeg_io.py:encode_rgb24",
-        "encoder chain",
-        {
-            "requested": encoder,
-            "width": width,
-            "height": height,
-            "out_width": out_w,
-            "out_height": out_h,
-            "quality": quality,
-            "audio": audio,
-            "gop": gop,
-            "frames": len(buffered),
-            "fallbacks": fallbacks,
-        },
-    )
-    # endregion
     last_error = "no encoder attempted"
     video_only = output.with_name(output.stem + ".xrai-video.mp4")
     for name in fallbacks:
@@ -270,14 +231,6 @@ def encode_rgb24(
             video_only.unlink(missing_ok=True)
             continue
         audio_used = _finish_output(video_only, output, source, audio)
-        # region agent log
-        _agent_log(
-            "E",
-            "ffmpeg_io.py:encode_rgb24",
-            "encoder opened",
-            {"encoder": name, "width": out_w, "height": out_h, "audio": audio_used},
-        )
-        # endregion
         return name, audio_used
     raise FfmpegError(last_error)
 
@@ -412,22 +365,6 @@ def _encode_with(
             pass
     stderr = process.stderr.read().decode("utf-8", "replace") if process.stderr else ""
     code = process.wait()
-    # region agent log
-    _agent_log(
-        "B",
-        "ffmpeg_io.py:_encode_with",
-        "encode finished",
-        {
-            "encoder": encoder,
-            "width": width,
-            "height": height,
-            "quality": quality,
-            "returncode": code,
-            "write_error": type(write_error).__name__ if write_error else None,
-            "stderr": stderr.strip()[:400],
-        },
-    )
-    # endregion
     if code != 0:
         detail = stderr.strip() or (str(write_error) if write_error else "ffmpeg encode failed")
         raise FfmpegError(f"{encoder}: {detail}")
