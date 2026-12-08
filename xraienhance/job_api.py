@@ -1,16 +1,18 @@
 """HTTP job API for XRAI Enhance.
 
-The desktop window and ``python -m xraienhance`` are unchanged. This server
-accepts one uploaded video plus the same settings the window writes into
-``xrai-job.json``, runs that worker, and serves the finished file.
+The desktop app starts this listener while its window is open, on
+``0.0.0.0`` port 8765, so a router can submit jobs without a second process.
+Closing the window stops the listener and cancels a website job that is
+still running. Local RUN and website jobs share one enhance at a time.
 
-Start it on the machine that has the models and FFmpeg (for example b3):
+The same server can still be started on its own:
 
     python -m xraienhance.job_api --host 0.0.0.0 --port 8765
 
-Bind to ``127.0.0.1`` when only this PC should connect. The default port is
-8765. Set ``XRAIENHANCE_API_TOKEN`` to require ``Authorization: Bearer``.
-When that variable is empty, the API has no auth, same as the local CLI.
+Do not run that command while the desktop app is open; both want port 8765.
+Bind to ``127.0.0.1`` when only this PC should connect. Set
+``XRAIENHANCE_API_TOKEN`` to require ``Authorization: Bearer``. When that
+variable is empty, the API has no auth, same as the local CLI.
 
 Endpoints:
 
@@ -20,8 +22,8 @@ Endpoints:
 - ``GET /v1/jobs/{id}/output``
 - ``POST /v1/jobs/{id}/cancel``
 
-Jobs run one at a time. Extra submissions wait. The desktop app can still
-be used; it does not go through this queue.
+Jobs run one at a time. A website job stays queued while a local RUN holds
+the enhance, and a local RUN waits while a website job is enhancing.
 """
 
 from __future__ import annotations
@@ -36,6 +38,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -61,6 +64,41 @@ BORDER_COLORS = ("Default", "Replicate", "Reflect")
 CROP_TYPES = ("Fixed (Auto)", "Dynamic (Auto)", "Customize")
 VIDEO_SUFFIXES = {".mp4", ".mkv", ".mov", ".avi", ".m4v", ".webm"}
 Runner = Callable[[dict, Callable[[dict], None], threading.Event], None]
+
+
+class EnhanceSlot:
+    """One enhance at a time, shared by the window and website jobs."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._owner: str | None = None
+
+    def holder(self) -> str | None:
+        with self._lock:
+            return self._owner
+
+    def try_acquire(self, owner: str) -> bool:
+        with self._lock:
+            if self._owner in (None, owner):
+                self._owner = owner
+                return True
+            return False
+
+    def release(self, owner: str) -> None:
+        with self._lock:
+            if self._owner == owner:
+                self._owner = None
+
+    def wait_acquire(self, owner: str, cancel: threading.Event) -> bool:
+        while not cancel.is_set():
+            if self.try_acquire(owner):
+                return True
+            if cancel.wait(0.2):
+                return False
+        return False
+
+
+enhance_slot = EnhanceSlot()
 
 
 class JobCanceled(RuntimeError):
@@ -346,9 +384,17 @@ def default_runner(job: dict, progress: Callable[[dict], None], cancel: threadin
 
 
 class JobService:
-    def __init__(self, root: Path, runner: Runner | None = None):
+    def __init__(
+        self,
+        root: Path,
+        runner: Runner | None = None,
+        slot: EnhanceSlot | None = None,
+        on_update: Callable[[dict], None] | None = None,
+    ):
         self.root = root
         self.runner = runner or default_runner
+        self.slot = slot or enhance_slot
+        self.on_update = on_update
         self.lock = threading.RLock()
         self.jobs: dict[str, dict] = {}
         self._queue: list[str] = []
@@ -401,6 +447,7 @@ class JobService:
             self.jobs[job_id] = record
             self._queue.append(job_id)
             self._wakeup.set()
+        self._emit(job_id)
         return self.status(job_id) or {}
 
     def status(self, job_id: str) -> dict | None:
@@ -427,6 +474,7 @@ class JobService:
             return path if path.is_file() else None
 
     def cancel(self, job_id: str) -> dict | None:
+        queued = False
         with self.lock:
             record = self.jobs.get(job_id)
             if not record:
@@ -434,10 +482,41 @@ class JobService:
             if record["status"] in {"complete", "failed", "canceled"}:
                 return self.status(job_id)
             record["cancel"].set()
-            if record["status"] == "queued":
+            queued = record["status"] == "queued"
+            if queued:
                 record["status"] = "canceled"
                 record["message"] = "Canceled before the worker started."
-            return self.status(job_id)
+        if queued:
+            self._emit(job_id)
+        return self.status(job_id)
+
+    def cancel_all(self) -> None:
+        with self.lock:
+            job_ids = list(self.jobs)
+        for job_id in job_ids:
+            self.cancel(job_id)
+
+    def wait_idle(self, timeout: float = 8) -> bool:
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            with self.lock:
+                busy = any(record["status"] == "running" for record in self.jobs.values())
+            if not busy:
+                return True
+            time.sleep(0.05)
+        return False
+
+    def _emit(self, job_id: str) -> None:
+        callback = self.on_update
+        if callback is None:
+            return
+        payload = self.status(job_id)
+        if payload is None:
+            return
+        try:
+            callback(payload)
+        except Exception:
+            return
 
     def _loop(self) -> None:
         while True:
@@ -457,9 +536,24 @@ class JobService:
             record = self.jobs.get(job_id)
             if not record or record["status"] == "canceled":
                 return
-            record["status"] = "running"
             cancel = record["cancel"]
             job = record["job"]
+        owner = f"api:{job_id}"
+        if not self.slot.wait_acquire(owner, cancel):
+            self._finish(job_id, "canceled", "Canceled.")
+            return
+        try:
+            self._run_acquired(job_id, job, cancel)
+        finally:
+            self.slot.release(owner)
+
+    def _run_acquired(self, job_id: str, job: dict, cancel: threading.Event) -> None:
+        with self.lock:
+            record = self.jobs.get(job_id)
+            if not record or record["status"] == "canceled" or cancel.is_set():
+                return
+            record["status"] = "running"
+        self._emit(job_id)
 
         def progress(event: dict) -> None:
             with self.lock:
@@ -490,6 +584,7 @@ class JobService:
         self._finish(job_id, "complete", None, progress_value=1.0)
 
     def _finish(self, job_id: str, status: str, error: str | None, progress_value: float | None = None) -> None:
+        changed = False
         with self.lock:
             record = self.jobs.get(job_id)
             if not record or record["status"] in {"complete", "canceled"} and status != "complete":
@@ -498,6 +593,9 @@ class JobService:
             record["error"] = error
             if progress_value is not None:
                 record["progress"] = progress_value
+            changed = True
+        if changed:
+            self._emit(job_id)
 
 
 def _token_ok(header: str) -> bool:
@@ -709,6 +807,50 @@ def serve(host: str = HOST, port: int = PORT, service: JobService | None = None)
     service.start()
     server = EnhanceHTTPServer((host, port), service, max_upload_bytes())
     return server
+
+
+def listen(host: str, port: int, service: JobService | None = None) -> EnhanceHTTPServer:
+    """Bind the job API and serve it on a background thread."""
+    server = serve(host, port, service)
+    threading.Thread(target=server.serve_forever, name="xrai-job-http", daemon=True).start()
+    return server
+
+
+def app_bind() -> tuple[str, int]:
+    """Address the desktop app listens on while its window is open."""
+    host = os.environ.get("XRAIENHANCE_API_HOST", "0.0.0.0").strip() or "0.0.0.0"
+    try:
+        port = int(os.environ.get("XRAIENHANCE_API_PORT", str(PORT)))
+    except ValueError:
+        port = PORT
+    return host, port
+
+
+def start_app_listener(
+    on_update: Callable[[dict], None] | None = None,
+    host: str | None = None,
+    port: int | None = None,
+    service: JobService | None = None,
+) -> EnhanceHTTPServer:
+    """Start the listener the XRAI Enhance window keeps open."""
+    bound_host, bound_port = app_bind()
+    if host is not None:
+        bound_host = host
+    if port is not None:
+        bound_port = port
+    if service is None:
+        service = JobService(jobs_root(), on_update=on_update)
+    elif on_update is not None:
+        service.on_update = on_update
+    return listen(bound_host, bound_port, service)
+
+
+def stop_app_listener(server: EnhanceHTTPServer, timeout: float = 12) -> None:
+    """Cancel website jobs, wait until the enhance stops, and close the port."""
+    server.service.cancel_all()
+    server.service.wait_idle(timeout)
+    server.shutdown()
+    server.server_close()
 
 
 def main(argv: list[str] | None = None) -> int:

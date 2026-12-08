@@ -1,1 +1,0 @@
-{"input": "C:/Users/rameshrt/Downloads/00_Wan2.2_i2v_00005__32FPS_1920x1088.mp4", "output": "C:\\Users\\rameshrt\\Downloads\\00_Wan2.2_i2v_00005__32FPS_1920x1088-xrai.mp4", "tile": 768, "scale": 2, "encoder": "h264_nvenc", "backend": "auto", "openvino_device": "CPU", "style": "copy"}

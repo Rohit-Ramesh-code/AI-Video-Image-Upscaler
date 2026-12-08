@@ -8,6 +8,8 @@ icons or resources are used.
 The stage previews the loaded clip and a per-clip in/out range. RUN writes
 xrai-job.json and starts the worker. Stage order is deinterlace, stabilize,
 interpolate, super-resolution, export. A partial range is trimmed before that.
+While the window is open it also listens for website enhance jobs. A local
+RUN and a website job share one enhance, and closing the window stops both.
 """
 
 from __future__ import annotations
@@ -25,6 +27,7 @@ from tkinter import filedialog
 
 from xraienhance.catalog import load_catalog
 from xraienhance.contracts import output_size, resolution_caption
+from xraienhance.job_api import app_bind, enhance_slot, start_app_listener, stop_app_listener
 from xraienhance.ffmpeg_io import probe
 from xraienhance.player_logic import (
     VIDEO_EXTENSIONS,
@@ -400,6 +403,11 @@ class App(tk.Tk):
         self.apply_all = False
         self.analysis_path: str | None = None
         self._queue: list[Path] = []
+        self._holding_slot = False
+        self._wait_after: str | None = None
+        self._announced_wait = False
+        self._api_server = None
+        self._closing = False
 
         gpus, self._gpu_by_label, default_gpu = gpu_labels()
         self._gpus = gpus
@@ -445,6 +453,7 @@ class App(tk.Tk):
         self._refresh_resolution()
         self.scale_mode_var.trace_add("write", self._paint_scale_mode)
         self.resolution_var.trace_add("write", self._refresh_resolution)
+        self._start_website_listener()
 
     def _build(self) -> None:
         self.columnconfigure(0, weight=1)
@@ -1247,8 +1256,55 @@ class App(tk.Tk):
             return False
 
     def _on_close(self) -> None:
-        self._stop_playback()
         self.destroy()
+
+    def _start_website_listener(self) -> None:
+        if os.environ.get("XRAIENHANCE_SMOKE") == "1":
+            return
+        try:
+            self._api_server = start_app_listener(self._on_website_job)
+        except OSError:
+            _host, port = app_bind()
+            self.write(f"Website jobs are off: port {port} is already in use. Close the other XRAI job API and open this app again.")
+            return
+        port = self._api_server.server_address[1]
+        token = " A token is required." if os.environ.get("XRAIENHANCE_API_TOKEN", "").strip() else ""
+        host = self._api_server.server_address[0]
+        where = f"port {port}" if host in {"0.0.0.0", ""} else f"{host}:{port}"
+        self.write(f"Website jobs: listening on {where}.{token}")
+
+    def _on_website_job(self, payload: dict) -> None:
+        status = str(payload.get("status") or "")
+        job_id = str(payload.get("id") or "")[:8]
+        if status == "queued":
+            line = f"Website job {job_id} queued."
+        elif status == "running":
+            line = f"Website job {job_id} started."
+        elif status == "complete":
+            line = f"Website job {job_id} finished."
+        elif status == "failed":
+            line = f"Website job {job_id} failed: {payload.get('error') or 'Enhance failed.'}"
+        elif status == "canceled":
+            line = f"Website job {job_id} canceled."
+        else:
+            return
+        if not self._alive():
+            return
+        try:
+            self.after(0, lambda text=line: self._write_if_alive(text))
+        except tk.TclError:
+            return
+
+    def _write_if_alive(self, line: str) -> None:
+        if self._alive():
+            self.write(line)
+
+    def _stop_website_jobs(self) -> None:
+        server = self._api_server
+        if server is None:
+            return
+        self._api_server = None
+        stop_app_listener(server)
 
     def _paint_run(self, running: bool) -> None:
         canvas = self.run_canvas
@@ -1674,7 +1730,7 @@ class App(tk.Tk):
             self.write(text)
 
     def _on_run(self, _event=None) -> None:
-        if self.process is not None:
+        if self.process is not None or self._queue or self._holding_slot or self._wait_after:
             self.stop()
         else:
             self.start()
@@ -1714,12 +1770,24 @@ class App(tk.Tk):
         self._start_next()
 
     def _start_next(self) -> None:
+        self._wait_after = None
         if not self._queue:
+            self._announced_wait = False
+            self._release_slot()
             self._set_running(False)
             self.apply_all = False
             self.apply_all_button.configure(text="Apply to All")
             self._paint_apply_all()
             return
+        if not self._holding_slot:
+            if not enhance_slot.try_acquire("ui"):
+                if not self._announced_wait:
+                    self._announced_wait = True
+                    self.write("Waiting for a website enhance to finish.")
+                self._wait_after = self.after(400, self._start_next)
+                return
+            self._holding_slot = True
+            self._announced_wait = False
         source = self._queue.pop(0)
         folder = Path(self.output_dir_var.get().strip() or str(default_output_dir()))
         folder.mkdir(parents=True, exist_ok=True)
@@ -1730,14 +1798,21 @@ class App(tk.Tk):
         command = [sys.executable, "-m", "xraienhance", "--job", str(self.job_path)]
         self.write(" ".join(command))
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-        self.process = subprocess.Popen(
-            command,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            cwd=str(Path(__file__).resolve().parents[1]),
-            creationflags=flags,
-        )
+        try:
+            self.process = subprocess.Popen(
+                command,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                cwd=str(Path(__file__).resolve().parents[1]),
+                creationflags=flags,
+            )
+        except OSError as exc:
+            self.write(f"Could not start the enhance worker: {exc}")
+            self._queue.clear()
+            self._release_slot()
+            self._set_running(False)
+            return
         self.after(100, self.poll)
 
     def poll(self) -> None:
@@ -1762,6 +1837,7 @@ class App(tk.Tk):
         if self._queue:
             self._start_next()
             return
+        self._release_slot()
         self._set_running(False)
         self.apply_all = False
         self.apply_all_button.configure(text="Apply to All")
@@ -1771,14 +1847,55 @@ class App(tk.Tk):
         self._paint_run(running)
 
     def stop(self) -> None:
-        self._stop_playback()
         self._queue.clear()
+        self._announced_wait = False
+        if self._wait_after:
+            try:
+                self.after_cancel(self._wait_after)
+            except tk.TclError:
+                pass
+            self._wait_after = None
         if self.process is not None:
             self.process.terminate()
+        else:
+            self._release_slot()
+        self._stop_playback()
+        if self.process is None:
+            try:
+                self._set_running(False)
+            except tk.TclError:
+                pass
+
+    def _release_slot(self) -> None:
+        if self._holding_slot:
+            self._holding_slot = False
+            enhance_slot.release("ui")
+
+    def _join_local_process(self) -> None:
+        process = self.process
+        if process is None:
+            return
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            try:
+                process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                return
 
     def destroy(self) -> None:
-        self._stop_playback()
-        super().destroy()
+        if self._closing:
+            return
+        self._closing = True
+        try:
+            self.stop()
+            self._join_local_process()
+        finally:
+            try:
+                self._stop_website_jobs()
+            finally:
+                super().destroy()
 
 
 def main() -> None:

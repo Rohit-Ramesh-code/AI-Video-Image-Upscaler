@@ -222,13 +222,15 @@ Command line (no UI):
 .\.venv\Scripts\python.exe -m xraienhance --job xrai-job.json
 ```
 
-Job API (optional, for another app to submit work). The window and the command above stay as they are:
+Website jobs are accepted while the XRAI Enhance window is open. Leave the app running in the background. It listens on `0.0.0.0` port 8765. Closing the window stops listening and cancels a website job that is still enhancing. A local RUN and a website job share one enhance, so each waits until the other finishes.
+
+Set `XRAIENHANCE_API_TOKEN` to require `Authorization: Bearer`. Leave it empty for the same open local use as the CLI. `XRAIENHANCE_API_HOST` and `XRAIENHANCE_API_PORT` override the listen address. The router machine has to be able to reach that port. Do not also run the standalone server while the app is open; both want port 8765. The standalone server is only for a session with no window:
 
 ```powershell
 .\.venv\Scripts\python.exe -m xraienhance.job_api --host 0.0.0.0 --port 8765
 ```
 
-`GET /health` checks the process. `POST /v1/jobs` takes a multipart `video` file and an optional `settings` JSON object with the same fields the window saves (model, scale, resolution or enhance, deinterlace, interpolation, stabilization, export, trim). `GET /v1/jobs/{id}` returns status. `GET /v1/jobs/{id}/output` returns the finished video. `POST /v1/jobs/{id}/cancel` stops a job. Set `XRAIENHANCE_API_TOKEN` to require `Authorization: Bearer`. Leave it empty for the same open local use as the CLI. The API runs one job at a time and does not replace `xrai-job.json`.
+`GET /health` checks the process. `POST /v1/jobs` takes a multipart `video` file and an optional `settings` JSON object with the same fields the window saves (model, scale, resolution or enhance, deinterlace, interpolation, stabilization, export, trim). `GET /v1/jobs/{id}` returns status. `GET /v1/jobs/{id}/output` returns the finished video. `POST /v1/jobs/{id}/cancel` stops a job. The API runs one job at a time and does not replace `xrai-job.json`.
 
 Self-check (no video needed):
 
@@ -367,7 +369,7 @@ apps/
 xraienhance/
   ui.py                   Tkinter form
   worker.py               job runner: decode, tile, infer, encode
-  job_api.py              optional HTTP job API; the desktop app does not use it
+  job_api.py              HTTP job API; the desktop app starts it while the window is open
   infer.py                ONNX Runtime and OpenVINO backends
   ffmpeg_io.py            FFmpeg probe, decode, encode, encoder fallback
   tiles.py                tile math, cut and paste

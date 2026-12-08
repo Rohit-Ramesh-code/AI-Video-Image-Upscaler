@@ -14,11 +14,14 @@ from pathlib import Path
 
 from xraienhance.job_api import (
     EnhanceHTTPServer,
+    EnhanceSlot,
     JobCanceled,
     JobRejected,
     JobService,
     build_worker_job,
     normalize_settings,
+    start_app_listener,
+    stop_app_listener,
 )
 
 
@@ -211,6 +214,95 @@ class JobApiTests(unittest.TestCase):
             finally:
                 server.shutdown()
                 os.environ.pop("XRAIENHANCE_API_TOKEN", None)
+
+    def test_website_job_waits_until_the_desktop_enhance_releases_the_slot(self):
+        started = threading.Event()
+
+        def runner(job, _progress, _cancel):
+            started.set()
+            Path(job["output"]).write_bytes(b"ok")
+
+        slot = EnhanceSlot()
+        self.assertTrue(slot.try_acquire("ui"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            video = root / "clip.mp4"
+            video.write_bytes(mp4_bytes())
+            service = JobService(root / "jobs", runner, slot=slot)
+            service.start()
+            job_id = service.submit("clip.mp4", video, {"style": "copy", "scale": 2})["id"]
+            time.sleep(0.3)
+            self.assertEqual(service.status(job_id)["status"], "queued")
+            self.assertFalse(started.is_set())
+            slot.release("ui")
+            self.assertEqual(wait_service(service, job_id, "complete")["status"], "complete")
+            self.assertTrue(started.is_set())
+
+    def test_cancel_while_waiting_for_the_desktop_does_not_start_the_worker(self):
+        started = threading.Event()
+
+        def runner(*_args):
+            started.set()
+
+        slot = EnhanceSlot()
+        self.assertTrue(slot.try_acquire("ui"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            video = root / "clip.mp4"
+            video.write_bytes(mp4_bytes())
+            service = JobService(root / "jobs", runner, slot=slot)
+            service.start()
+            job_id = service.submit("clip.mp4", video, None)["id"]
+            time.sleep(0.3)
+            self.assertEqual(service.cancel(job_id)["status"], "canceled")
+            time.sleep(0.3)
+            self.assertFalse(started.is_set())
+            self.assertTrue(service.wait_idle(2))
+        slot.release("ui")
+
+    def test_app_listener_serves_health_and_close_cancels_the_running_job(self):
+        os.environ["XRAIENHANCE_SMOKE"] = "1"
+        from xraienhance.ui import App
+
+        def runner(_job, progress, cancel):
+            progress({"event": "stage", "message": "working"})
+            if cancel.wait(5):
+                raise JobCanceled()
+            raise RuntimeError("cancel was ignored")
+
+        app = None
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            video = root / "clip.mp4"
+            video.write_bytes(mp4_bytes())
+            service = JobService(root / "jobs", runner, slot=EnhanceSlot())
+            server = start_app_listener(host="127.0.0.1", port=0, service=service)
+            try:
+                self.assertEqual(request(server, "GET", "/health")[0], 200)
+                app = App()
+                self.assertIsNone(app._api_server)
+                app._api_server = server
+                job_id = service.submit("clip.mp4", video, None)["id"]
+                wait_service(service, job_id, "running")
+                app.destroy()
+                app = None
+                self.assertEqual(service.status(job_id)["status"], "canceled")
+                with self.assertRaises(OSError):
+                    request(server, "GET", "/health")
+            finally:
+                if app is not None:
+                    app.destroy()
+
+
+def wait_service(service: JobService, job_id: str, expected: str) -> dict:
+    deadline = time.time() + 5
+    last = {}
+    while time.time() < deadline:
+        last = service.status(job_id) or {}
+        if last.get("status") == expected:
+            return last
+        time.sleep(0.05)
+    raise AssertionError(last)
 
 
 if __name__ == "__main__":
